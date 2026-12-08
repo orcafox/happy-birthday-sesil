@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Pinyon+Script&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="locked">
+
+  <!-- kursor custom -->
+  <div class="cursor" id="cursor"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="aura" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+
+  <!-- =====================================================
+       GERBANG: 1. passcode → 2. terima hadiah? → 3. buka kado
+       ===================================================== -->
+  <div class="gate" id="gate">
+
+    <!-- 1. LOCK SCREEN -->
+    <section class="step step-lock active" id="stepLock">
+      <div class="lock-card">
+        <div class="lock-icon" id="lockIcon">
+          <svg viewBox="0 0 48 48"><path class="shackle" d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><rect x="10" y="21" width="28" height="21" rx="6" fill="currentColor"/><circle cx="24" cy="31" r="3" fill="var(--paper)"/></svg>
+        </div>
+        <p class="mono small">psst… ada sesuatu untukmu</p>
+        <h2 class="lock-title">Masukkan <em>kode rahasia</em></h2>
+        <div class="dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+        <div class="keypad" id="keypad"></div>
+        <p class="mono hint" data-bind="petunjukPasscode"></p>
+      </div>
+    </section>
+
+    <!-- 2. TERIMA HADIAH? -->
+    <section class="step step-ask" id="stepAsk">
+      <div class="ask-card">
+        <div class="ask-bear" id="askFace">🥺</div>
+        <h2>Mau terima hadiahnya, <em data-bind="panggilan"></em>?</h2>
+        <div class="ask-btns">
+          <button class="btn btn-yes" id="btnYes">IYA MAU!</button>
+          <button class="btn btn-no" id="btnNo">nggak</button>
+        </div>
+        <p class="mono small" id="askNote">pilih dengan bijak ya…</p>
+      </div>
+    </section>
+
+    <!-- 3. KADO -->
+    <section class="step step-gift" id="stepGift">
+      <p class="mono small gift-tip">ketuk kadonya <span id="giftCount">3</span>× untuk membuka</p>
+      <div class="gift" id="gift">
+        <div class="gift-lid"><span class="bow"><i></i><i></i></span></div>
+        <div class="gift-box"><span class="ribbon-v"></span></div>
+        <div class="gift-shadow"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- UI melayang -->
+  <div class="progress" id="progress"></div>
+  <nav class="side-nav" id="sideNav" aria-label="Navigasi bagian"></nav>
+  <button class="music" id="musicBtn" aria-label="Musik" hidden><span class="disc"></span></button>
+  <audio id="bgMusic" loop></audio>
+
+  <main id="main">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="hero" data-nav="Halo">
+      <div class="sticker s1" data-depth="30">✦</div>
+      <div class="sticker s2" data-depth="-20">♡</div>
+      <div class="sticker s3" data-depth="40">★</div>
+      <div class="sticker s4" data-depth="-35">✿</div>
+
+      <p class="mono kicker"><span class="dot-live"></span> hari ini • <span data-bind="tanggalTeks"></span></p>
+      <h1 class="hero-title">
+        <span class="line"><span class="word split">Happy</span></span>
+        <span class="line"><span class="script hero-script">birthday,</span></span>
+        <span class="line"><span class="word split name" data-bind="nama"></span></span>
+      </h1>
+
+      <div class="hero-row">
+        <!-- tiket -->
+        <div class="ticket tilt">
+          <div class="ticket-main">
+            <p class="mono tiny">ADMIT ONE • VIP</p>
+            <div class="ticket-age"><span id="ageNum">0</span><sup>th</sup></div>
+            <p class="mono tiny">level up unlocked</p>
+          </div>
+          <div class="ticket-stub">
+            <p class="mono tiny">kamu sudah hidup</p>
+            <div class="alive" id="alive">
+              <div><b id="aDays">0</b><span>hari</span></div>
+              <div><b id="aHours">00</b><span>jam</span></div>
+              <div><b id="aMins">00</b><span>menit</span></div>
+              <div><b id="aSecs">00</b><span>detik</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- kolase polaroid (bisa di-drag) -->
+        <div class="collage" id="collage">
+          <figure class="polaroid drag p1"><div class="ph" data-img="0"></div><figcaption>us ♡</figcaption></figure>
+          <figure class="polaroid drag p2"><div class="ph" data-img="1"></div><figcaption>best day</figcaption></figure>
+          <figure class="polaroid drag p3 main"><div class="ph" data-img="main"></div><figcaption data-bind="nama"></figcaption></figure>
+          <span class="tape"></span>
+          <p class="mono drag-tip">↖ geser fotonya</p>
+        </div>
+      </div>
+
+      <p class="hero-lead" data-bind="pembuka"></p>
+      <a class="scroll-cue" href="#gallery"><span class="mono tiny">scroll</span><i></i></a>
+    </section>
+
+    <!-- marquee -->
+    <div class="marquee" aria-hidden="true"><div class="track" id="marquee"></div></div>
+
+    <!-- ================= GALERI ================= -->
+    <section class="sec" id="gallery" data-nav="Galeri">
+      <header class="sec-head">
+        <span class="num">01</span>
+        <h2><em>Galeri</em> Sesil</h2>
+        <p class="mono small">momen-momen random favorit • ketuk fotonya</p>
+      </header>
+      <div class="gallery" id="galleryGrid"></div>
+    </section>
+
+    <!-- ================= VIDEO ================= -->
+    <section class="sec" id="videos" data-nav="Video">
+      <header class="sec-head">
+        <span class="num">02</span>
+        <h2><em>Video</em> ucapan</h2>
+        <p class="mono small" id="flowHint">geser / drag kartunya, ketuk untuk memutar</p>
+      </header>
+      <div class="flow" id="flow">
+        <div class="flow-track" id="flowTrack"></div>
+      </div>
+      <div class="flow-ctrl">
+        <button class="round" id="flowPrev" aria-label="Sebelumnya">←</button>
+        <span class="mono" id="flowCount">1 / 1</span>
+        <button class="round" id="flowNext" aria-label="Berikutnya">→</button>
+      </div>
+    </section>
+
+    <!-- ================= VOICE NOTE / VINYL ================= -->
+    <section class="sec dark" id="voices" data-nav="Suara">
+      <header class="sec-head">
+        <span class="num">03</span>
+        <h2><em>Voice</em> notes</h2>
+        <p class="mono small">pilih lagu… eh, pesan suara 🎶 • <span id="vnCount">0</span> pesan</p>
+      </header>
+      <div class="player">
+        <div class="turntable" id="turntable">
+          <div class="platter">
+            <div class="record" id="record">
+              <div class="grooves"></div>
+              <div class="label" id="recLabel"><span id="recInitial">♪</span></div>
+            </div>
+          </div>
+          <div class="arm" id="arm"><i></i></div>
+          <div class="tt-knob"></div>
+          <div class="tt-light" id="ttLight"></div>
+        </div>
+        <div class="playlist">
+          <p class="mono tiny now">NOW PLAYING</p>
+          <h3 id="npTitle">Pilih pesan</h3>
+          <p class="np-from" id="npFrom">—</p>
+          <div class="viz" id="viz"></div>
+          <div class="seek" id="seek"><i id="seekFill"></i></div>
+          <div class="np-time mono"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+          <div class="np-ctrl">
+            <button class="round" id="vPrev" aria-label="Sebelumnya">⏮</button>
+            <button class="round big" id="vPlay" aria-label="Putar"><span class="ic-play"></span></button>
+            <button class="round" id="vNext" aria-label="Berikutnya">⏭</button>
+          </div>
+          <ol class="tracks" id="tracks"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SURAT ================= -->
+    <section class="sec" id="letters" data-nav="Surat">
+      <header class="sec-head">
+        <span class="num">04</span>
+        <h2><em>You've</em> got mail</h2>
+        <p class="mono small">buka amplopnya satu per satu • <span id="mailCount">0</span> dibuka</p>
+      </header>
+      <div class="mailbox" id="mailbox"></div>
+    </section>
+
+    <!-- ================= PERMAINAN ================= -->
+    <section class="sec play" id="play" data-nav="Main">
+      <header class="sec-head">
+        <span class="num">05</span>
+        <h2><em>Bonus</em> mainan</h2>
+        <p class="mono small">pecahkan balon & gosok kartunya</p>
+      </header>
+      <div class="play-grid">
+        <div class="balloon-zone" id="balloonZone">
+          <p class="mono zone-label">🎈 <span id="popCount">0</span>/<span id="popTotal">0</span> doa terbuka</p>
+          <div class="wish-pop" id="wishPop"></div>
+        </div>
+        <div class="scratch-card">
+          <p class="mono zone-label">🎟️ kartu gosok rahasia</p>
+          <div class="scratch" id="scratch">
+            <div class="scratch-under">
+              <span class="script">psst...</span>
+              <p data-bind="rahasia"></p>
+            </div>
+            <canvas id="scratchCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KUE ================= -->
+    <section class="sec cake-sec" id="cake" data-nav="Kue">
+      <header class="sec-head">
+        <span class="num">06</span>
+        <h2><em>Make</em> a wish</h2>
+        <p class="mono small" id="cakeHint">pejamkan mata, buat permohonan, lalu tiup lilinnya</p>
+      </header>
+      <div class="cake-stage">
+        <div class="cake3d" id="cakeEl">
+          <div class="candles" id="candles"></div>
+          <div class="tier t3"><span class="drip"></span><span class="cherries"></span></div>
+          <div class="tier t2"><span class="drip"></span><span class="pearls"></span></div>
+          <div class="tier t1"><span class="drip"></span><span class="pearls"></span></div>
+          <div class="stand"></div>
+        </div>
+        <div class="cake-actions">
+          <button class="btn btn-yes" id="micBtn">🎤 Tiup pakai mic</button>
+          <span class="mono small">atau ketuk lilinnya</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PENUTUP ================= -->
+    <section class="finale" id="finale" data-nav="Akhir">
+      <div class="finale-inner">
+        <p class="mono kicker">dengan sepenuh hati</p>
+        <h2 class="finale-title"><span class="script">Happy</span> Birthday</h2>
+        <p class="finale-text" data-bind="penutup"></p>
+        <p class="sign">— <span class="script" data-bind="dari"></span></p>
+        <button class="btn btn-yes" id="replay">🎆 Rayakan lagi</button>
+      </div>
+    </section>
+
+    <footer class="foot mono">made with ♥ for <span data-bind="nama"></span></footer>
+  </main>
+
+  <!-- modal video -->
+  <div class="modal" id="vModal" aria-hidden="true">
+    <div class="tv">
+      <button class="x" data-close aria-label="Tutup">✕</button>
+      <div class="tv-screen" id="vBody"></div>
+      <div class="tv-bar"><span class="mono" id="vFrom"></span><span class="rec mono">● REC</span></div>
+    </div>
+  </div>
+
+  <!-- modal surat -->
+  <div class="modal" id="lModal" aria-hidden="true">
+    <div class="letter-open" id="letterOpen">
+      <button class="x" data-close aria-label="Tutup">✕</button>
+      <div class="lo-env"><div class="lo-flap"></div></div>
+      <article class="lo-paper">
+        <p class="mono tiny">untuk <span data-bind="nama"></span>,</p>
+        <p class="lo-text" id="loText"></p>
+        <p class="lo-from">— <span class="script" id="loFrom"></span></p>
+      </article>
+    </div>
+  </div>
+
+  <!-- modal foto -->
+  <div class="modal" id="gModal" aria-hidden="true">
+    <div class="lightbox">
+      <button class="x" data-close aria-label="Tutup">✕</button>
+      <img id="gImg" alt="" />
+      <div class="lb-bar">
+        <button class="round" id="gPrev" aria-label="Sebelumnya">←</button>
+        <span class="script" id="gCap"></span>
+        <button class="round" id="gNext" aria-label="Berikutnya">→</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
